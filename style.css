@@ -213,3 +213,5 @@ h1,h2,h3{line-height:1.5;margin:.3em 0}
 .listen-bar .lb-text{flex:1;min-height:1.6em}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.25)}}
 .explain{white-space:pre-wrap}
+
+@media (max-width:700px){.top{position:static;padding:8px 12px;gap:8px}.top nav a{padding:2px 10px;font-size:15px}.countdown{margin-left:0;font-size:14px}main{padding:12px}}
