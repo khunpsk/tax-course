@@ -57,6 +57,7 @@ function route() {
   if (parts[0] === "review") return showReview();
   if (parts[0] === "notes") return showAllNotes();
   if (parts[0] === "formulas") return showFormulas();
+  if (parts[0] === "learn") return showLearn(parts[1]);
   showHome();
 }
 window.addEventListener("hashchange", route);
@@ -687,6 +688,52 @@ async function showFormulas() {
     </ol><div class="muted">💡 រៀនតាមលំដាប់ក្នុងកាតនីមួយៗ៖ ប្រអប់ខ្មៅ (រូបមន្ត) → 🔎 ស្គាល់សំណួរ → 📋 ជំហាន → ✏️ ឧទាហរណ៍ → ⚠️ អន្ទាក់</div></div>` +
     order.map(g => `<h2 class="group-title">${names[g]}</h2>` + F.filter(L => L.group === g).map(card).join("")).join("");
   app.querySelector(".f-jump").onclick = e => { const a = e.target.closest("a[data-j]"); if (a) { e.preventDefault(); document.getElementById(a.dataset.j).scrollIntoView({behavior: "smooth"}); } };
+}
+
+/* ---------- learn from zero (group 3) ---------- */
+function loadLearn() {
+  if (window.LEARN) return Promise.resolve(window.LEARN);
+  return new Promise((ok, fail) => {
+    const sc = document.createElement("script");
+    sc.src = "data/learn.js?v=" + Date.now().toString().slice(0, 7);
+    sc.onload = () => ok(window.LEARN || []); sc.onerror = fail;
+    document.head.appendChild(sc);
+  });
+}
+function learnPic(p) {
+  if (p.k === "flow") return `<div class="lp-flow">${p.items.map((it, i) => `${i ? '<div class="lp-arrow">➜</div>' : ""}<div class="lp-node"><div class="lp-emo">${esc(it[0])}</div><b>${esc(it[1])}</b><small>${esc(it[2] || "")}</small></div>`).join("")}</div>`;
+  if (p.k === "vs") { const side = (x, c) => `<div class="lp-side ${c}"><div class="lp-emo">${esc(x.e)}</div><b>${esc(x.h)}</b><ul>${x.l.map(y => `<li>${esc(y)}</li>`).join("")}</ul></div>`; return `<div class="lp-vs">${side(p.a, "a")}<div class="lp-vsmid">VS</div>${side(p.b, "b")}</div>`; }
+  if (p.k === "grid") return `<div class="lp-grid">${p.items.map(it => `<div class="lp-cell"><div class="lp-emo">${esc(it[0])}</div><b>${esc(it[1])}</b><small>${esc(it[2] || "")}</small></div>`).join("")}</div>`;
+  if (p.k === "bar") return `<div class="lp-bar">${Array.from({length: p.n}, (_, i) => `<span class="${i >= p.n - p.hi ? "hi" : ""}"></span>`).join("")}</div><div class="lp-barleg"><span><i class="sw"></i>${esc(p.l1)}</span><span><i class="sw hi"></i>${esc(p.l2)}</span></div>`;
+  if (p.k === "table") return `<div class="lp-tbl"><table><tr>${p.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr>${p.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  return "";
+}
+async function showLearn(code) {
+  app.innerHTML = `<div class="card empty">កំពុងផ្ទុក...</div>`;
+  let L;
+  try { L = await loadLearn(); } catch { app.innerHTML = `<div class="card empty">រកមិនឃើញ data/learn.js</div>`; return; }
+  const cur = L.find(x => x.code === code) || L[0], idx = L.indexOf(cur), next = L[idx + 1];
+  const ch = (c, i) => `<section class="card lp-ch" id="lp-${i}">
+      <h3><span class="lp-big">${esc(c.e)}</span> ${esc(c.t)}</h3>
+      <div class="lp-audio no-print">🔊 <b>ស្តាប់គ្រូពន្យល់៖</b><br><audio controls preload="none" src="audio/learn/${esc(cur.code)}/${String(i + 1).padStart(2, "0")}.mp3"></audio></div>
+      <div class="lp-story">${c.story.map(x => `<p>${esc(x)}</p>`).join("")}</div>
+      ${(c.pic || []).map(learnPic).join("")}
+      ${(c.words || []).length ? `<div class="lp-words"><b>📖 ពាក្យត្រូវស្គាល់</b>${c.words.map(w => `<div><span>${esc(w[0])}</span> — ${esc(w[1])}</div>`).join("")}</div>` : ""}
+      ${(c.f || []).length ? `<div class="f-box">${c.f.map(x => `<div class="f-line">${esc(x)}</div>`).join("")}</div>` : ""}
+      ${c.ex ? `<div class="lp-ex"><b>✏️ ឧទាហរណ៍៖</b> ${esc(c.ex.q)}<ol>${c.ex.s.map(x => `<li>${esc(x)}</li>`).join("")}</ol><div class="lp-ans">✅ ចម្លើយ៖ ${esc(c.ex.a)}</div></div>` : ""}
+      ${c.trap ? `<div class="f-trap">⚠️ ${esc(c.trap)}</div>` : ""}
+      <div class="lp-rem">🧠 <b>ចាំមួយឃ្លា៖</b> ${esc(c.rem)}</div>
+      ${c.chk ? `<details class="lp-chk"><summary>🙋 សាកល្បងខ្លួនឯង៖ ${esc(c.chk.q)} <span class="muted">(ចុចមើលចម្លើយ)</span></summary><div>✅ ${esc(c.chk.a)}</div></details>` : ""}
+    </section>`;
+  app.innerHTML = `<div class="toolbar no-print"><h2 style="margin:0">📖 រៀនពីសូន្យ — ក្រុមទី៣</h2>
+      <button class="btn" onclick="print()">🖨 បោះពុម្ព</button></div>
+    <div class="f-jump no-print">${L.map(x => `<a href="#/learn/${esc(x.code)}" class="pill ${x === cur ? "good" : ""}">${esc(x.code)} — ${esc(x.title)}</a>`).join("")}</div>
+    <div class="card lp-intro"><b>${esc(cur.code)} — ${esc(cur.title)}</b><p>${esc(cur.intro)}</p>
+      <div class="muted">💡 អានម្តងមួយផ្នែក៖ រឿងសាមញ្ញ → រូបភាព → រូបមន្ត → ឧទាហរណ៍ → ចាំមួយឃ្លា → សាកល្បងខ្លួនឯង។ យល់ហើយ ទៅ <a href="#/formulas">🧮 រូបមន្ត</a> ដើម្បីរំលឹក។</div>
+      <div class="lp-toc no-print">${cur.chapters.map((c, i) => `<a href="#/learn/${esc(cur.code)}" data-j="lp-${i}">${esc(c.e)} ${esc(c.t)}</a>`).join("")}</div></div>` +
+    cur.chapters.map(ch).join("") +
+    (next ? `<div class="toolbar no-print"><span></span><a class="btn" href="#/learn/${esc(next.code)}">មេរៀនបន្ទាប់ ➜ ${esc(next.code)}</a></div>` : "");
+  app.querySelector(".lp-toc").onclick = e => { const a = e.target.closest("a[data-j]"); if (a) { e.preventDefault(); document.getElementById(a.dataset.j).scrollIntoView({behavior: "smooth"}); } };
 }
 
 route();
