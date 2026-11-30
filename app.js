@@ -667,6 +667,8 @@ async function showFormulas() {
   const card = L => `<section class="card f-lesson" id="f-${esc(L.code)}"><h3>${esc(L.code)} — ${esc(L.title)}</h3>${L.items.map(it => `
       <div class="f-item"><div class="f-title">${esc(it.t)}</div>
         <div class="f-box">${it.f.map(x => `<div class="f-line">${esc(x)}</div>`).join("")}</div>
+        ${it.how ? `<div class="f-how">🔎 <b>ពេលឃើញសំណួរ៖</b> ${esc(it.how)}</div>` : ""}
+        ${(it.steps || []).length ? `<div class="f-steps"><b>📋 ជំហានដោះស្រាយ៖</b><ol>${it.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>` : ""}
         ${(it.n || []).length ? `<ul class="f-notes">${it.n.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
         ${(it.ex || []).length ? `<div class="f-ex"><b>✏️ ឧទាហរណ៍៖</b>${it.ex.map(x => `<div>${esc(x)}</div>`).join("")}</div>` : ""}
         ${it.trap ? `<div class="f-trap">⚠️ ${esc(it.trap)}</div>` : ""}
@@ -674,7 +676,15 @@ async function showFormulas() {
   app.innerHTML = `<div class="toolbar no-print"><h2 style="margin:0">🧮 រូបមន្តគណនាទាំងអស់</h2>
       <button class="btn" onclick="print()">🖨 បោះពុម្ព</button></div>
     <div class="f-jump no-print">${order.map(g => F.filter(L => L.group === g).map(L => `<a href="#/formulas" data-j="f-${esc(L.code)}" class="pill ${g === 3 ? "good" : ""}">${esc(L.code)}</a>`).join("")).join("")}</div>
-    <p class="muted">រូបមន្ត អត្រា និងឧទាហរណ៍ទាំងអស់ ដកស្រង់ពីស្លាយមេរៀន និងលំហាត់ដែលបានផ្ទៀងផ្ទាត់។ ចាប់ផ្តើមពីក្រុមទី៣ (VAT113 • VATEC • INTT115)។</p>` +
+    <p class="muted">រូបមន្ត អត្រា និងឧទាហរណ៍ទាំងអស់ ដកស្រង់ពីស្លាយមេរៀន និងលំហាត់ដែលបានផ្ទៀងផ្ទាត់។ ចាប់ផ្តើមពីក្រុមទី៣ (VAT113 • VATEC • INTT115)។</p>
+    <div class="card f-guide"><b>✍️ របៀបសរសេរចម្លើយលំហាត់គណនា ឲ្យបានពិន្ទុពេញ (ប្រើគ្រប់លំហាត់)</b><ol>
+      <li><b>សរសេរទិន្នន័យ</b> ដែលសំណួរឲ្យ (ជាបញ្ជីខ្លីៗ)</li>
+      <li><b>កំណត់ប្រភេទ</b> — ឧ. B2C ឬ B2B • ជាប់អាករ / 0% / មិនជាប់ • ធ្វេសប្រហែស ឬធ្ងន់ធ្ងរ • ថ្នាក់អ្នកជាប់ពន្ធ</li>
+      <li><b>សរសេរច្បាប់/អត្រា</b> (ឧ. «មាត្រា ៦៥៖ អត្រា 10%») — គ្រូឲ្យពិន្ទុលើការដកស្រង់ច្បាប់</li>
+      <li><b>សរសេររូបមន្តជាពាក្យ</b> មុន (ឧ. «អតប ត្រូវបង់ = ធាតុចេញ − ធាតុចូល»)</li>
+      <li><b>ជំនួសលេខ</b> ហើយគណនាម្តងមួយជំហាន (កុំរំលង)</li>
+      <li><b>ចម្លើយចុងក្រោយ</b> មានឯកតា (រៀល/ដុល្លារ) + អ្នកណាបង់ + ថ្ងៃកំណត់ + ទម្រង់ (បើមាន)</li>
+    </ol><div class="muted">💡 រៀនតាមលំដាប់ក្នុងកាតនីមួយៗ៖ ប្រអប់ខ្មៅ (រូបមន្ត) → 🔎 ស្គាល់សំណួរ → 📋 ជំហាន → ✏️ ឧទាហរណ៍ → ⚠️ អន្ទាក់</div></div>` +
     order.map(g => `<h2 class="group-title">${names[g]}</h2>` + F.filter(L => L.group === g).map(card).join("")).join("");
   app.querySelector(".f-jump").onclick = e => { const a = e.target.closest("a[data-j]"); if (a) { e.preventDefault(); document.getElementById(a.dataset.j).scrollIntoView({behavior: "smooth"}); } };
 }

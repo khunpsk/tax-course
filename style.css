@@ -231,3 +231,10 @@ h1,h2,h3{line-height:1.5;margin:.3em 0}
 .f-ex div{padding:2px 0}
 .f-trap{background:#fdecea;border-left:4px solid var(--bad);border-radius:8px;padding:6px 12px;margin-top:8px;font-size:15px}
 @media print{.f-box{background:#fff;color:#000;border:2px solid #14365d}.f-line{border-bottom:1px dashed #999}.f-lesson{break-before:auto}}
+
+.f-how{background:#fff8e6;border-left:4px solid var(--gold);border-radius:8px;padding:6px 12px;margin-top:8px;font-size:15px}
+.f-steps{background:#f1f8f3;border-left:4px solid var(--ok);border-radius:8px;padding:6px 12px;margin-top:8px;font-size:15px}
+.f-steps ol,.f-guide ol{margin:4px 0;padding-left:24px}
+.f-steps li{margin:3px 0}
+.f-guide{border:2px solid var(--gold);margin-bottom:12px}
+.f-guide li{margin:4px 0}
