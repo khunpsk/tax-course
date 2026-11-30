@@ -56,6 +56,7 @@ function route() {
   if (parts[0] === "exam") return showExam();
   if (parts[0] === "review") return showReview();
   if (parts[0] === "notes") return showAllNotes();
+  if (parts[0] === "formulas") return showFormulas();
   showHome();
 }
 window.addEventListener("hashchange", route);
@@ -646,6 +647,36 @@ async function showAllNotes() {
   const all = await loadAll();
   app.innerHTML = `<h2>📌 សង្ខេបចំណុចសំខាន់ទាំងអស់</h2><div id="n"></div>`;
   renderNotes($("#n"), all);
+}
+
+/* ---------- formula sheet ---------- */
+function loadFormulas() {
+  if (window.FORMULAS) return Promise.resolve(window.FORMULAS);
+  return new Promise((ok, fail) => {
+    const sc = document.createElement("script");
+    sc.src = "data/formulas.js?v=" + Date.now().toString().slice(0, 7);
+    sc.onload = () => ok(window.FORMULAS || []); sc.onerror = fail;
+    document.head.appendChild(sc);
+  });
+}
+async function showFormulas() {
+  app.innerHTML = `<div class="card empty">កំពុងផ្ទុក...</div>`;
+  let F;
+  try { F = await loadFormulas(); } catch { app.innerHTML = `<div class="card empty">រកមិនឃើញ data/formulas.js</div>`; return; }
+  const order = [3, 1, 2], names = {3: "ក្រុមទី៣ — ប្រឡងបញ្ចប់ (សំខាន់បំផុត)", 1: "ក្រុមទី១", 2: "ក្រុមទី២"};
+  const card = L => `<section class="card f-lesson" id="f-${esc(L.code)}"><h3>${esc(L.code)} — ${esc(L.title)}</h3>${L.items.map(it => `
+      <div class="f-item"><div class="f-title">${esc(it.t)}</div>
+        <div class="f-box">${it.f.map(x => `<div class="f-line">${esc(x)}</div>`).join("")}</div>
+        ${(it.n || []).length ? `<ul class="f-notes">${it.n.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+        ${(it.ex || []).length ? `<div class="f-ex"><b>✏️ ឧទាហរណ៍៖</b>${it.ex.map(x => `<div>${esc(x)}</div>`).join("")}</div>` : ""}
+        ${it.trap ? `<div class="f-trap">⚠️ ${esc(it.trap)}</div>` : ""}
+      </div>`).join("")}</section>`;
+  app.innerHTML = `<div class="toolbar no-print"><h2 style="margin:0">🧮 រូបមន្តគណនាទាំងអស់</h2>
+      <button class="btn" onclick="print()">🖨 បោះពុម្ព</button></div>
+    <div class="f-jump no-print">${order.map(g => F.filter(L => L.group === g).map(L => `<a href="#/formulas" data-j="f-${esc(L.code)}" class="pill ${g === 3 ? "good" : ""}">${esc(L.code)}</a>`).join("")).join("")}</div>
+    <p class="muted">រូបមន្ត អត្រា និងឧទាហរណ៍ទាំងអស់ ដកស្រង់ពីស្លាយមេរៀន និងលំហាត់ដែលបានផ្ទៀងផ្ទាត់។ ចាប់ផ្តើមពីក្រុមទី៣ (VAT113 • VATEC • INTT115)។</p>` +
+    order.map(g => `<h2 class="group-title">${names[g]}</h2>` + F.filter(L => L.group === g).map(card).join("")).join("");
+  app.querySelector(".f-jump").onclick = e => { const a = e.target.closest("a[data-j]"); if (a) { e.preventDefault(); document.getElementById(a.dataset.j).scrollIntoView({behavior: "smooth"}); } };
 }
 
 route();

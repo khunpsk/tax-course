@@ -215,3 +215,19 @@ h1,h2,h3{line-height:1.5;margin:.3em 0}
 .explain{white-space:pre-wrap}
 
 @media (max-width:700px){.top{position:static;padding:8px 12px;gap:8px}.top nav a{padding:2px 10px;font-size:15px}.countdown{margin-left:0;font-size:14px}main{padding:12px}}
+
+/* ---- formula sheet ---- */
+.f-jump{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.f-jump a{text-decoration:none;color:inherit}
+.f-lesson{margin-bottom:16px}
+.f-lesson h3{color:var(--brand);border-bottom:2px solid var(--gold);padding-bottom:4px}
+.f-item{margin:14px 0;break-inside:avoid}
+.f-title{font-weight:700;font-size:18px;color:#14365d;margin-bottom:6px}
+.f-box{background:#14365d;color:#fff;border-radius:10px;padding:10px 14px;font-size:17px}
+.f-line{padding:3px 0;border-bottom:1px dashed #ffffff22}
+.f-line:last-child{border-bottom:0}
+.f-notes{margin:6px 0;padding-left:22px;color:var(--muted);font-size:15px}
+.f-ex{background:#eef6ff;border-left:4px solid var(--brand2);border-radius:8px;padding:8px 12px;margin-top:8px;font-size:15px}
+.f-ex div{padding:2px 0}
+.f-trap{background:#fdecea;border-left:4px solid var(--bad);border-radius:8px;padding:6px 12px;margin-top:8px;font-size:15px}
+@media print{.f-box{background:#fff;color:#000;border:2px solid #14365d}.f-line{border-bottom:1px dashed #999}.f-lesson{break-before:auto}}
