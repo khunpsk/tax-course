@@ -282,3 +282,5 @@ h1,h2,h3{line-height:1.5;margin:.3em 0}
 .lp-chk div{margin-top:6px;font-weight:700;color:var(--ok)}
 .lp-audio{margin:6px 0 2px}
 .lp-audio audio{width:100%;max-width:520px;height:36px}
+.lp-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.lp-grp a{text-decoration:none;color:inherit}.lp-grp b{color:var(--brand);margin-right:4px}
+.lp-toc a.lp-toc-ex{background:var(--gold);color:#1b1200;border-color:var(--gold);font-weight:700}

@@ -725,14 +725,18 @@ async function showLearn(code) {
       <div class="lp-rem">🧠 <b>ចាំមួយឃ្លា៖</b> ${esc(c.rem)}</div>
       ${c.chk ? `<details class="lp-chk"><summary>🙋 សាកល្បងខ្លួនឯង៖ ${esc(c.chk.q)} <span class="muted">(ចុចមើលចម្លើយ)</span></summary><div>✅ ${esc(c.chk.a)}</div></details>` : ""}
     </section>`;
-  app.innerHTML = `<div class="toolbar no-print"><h2 style="margin:0">📖 រៀនពីសូន្យ — ក្រុមទី៣</h2>
+  app.innerHTML = `<div class="toolbar no-print"><h2 style="margin:0">📖 រៀនពីសូន្យ — ពន្យល់សាមញ្ញៗ</h2>
       <button class="btn" onclick="print()">🖨 បោះពុម្ព</button></div>
-    <div class="f-jump no-print">${L.map(x => `<a href="#/learn/${esc(x.code)}" class="pill ${x === cur ? "good" : ""}">${esc(x.code)} — ${esc(x.title)}</a>`).join("")}</div>
+    ${[3, 1, 2].filter(g => L.some(x => (x.group || 3) === g)).map(g => `<div class="lp-grp no-print"><b>${g === 3 ? "ក្រុមទី៣ (ប្រឡងបញ្ចប់)" : "ក្រុមទី" + "០១២៣"[g]}</b> ${L.filter(x => (x.group || 3) === g).map(x => `<a href="#/learn/${esc(x.code)}" class="pill ${x === cur ? "good" : ""}" title="${esc(x.title)}">${esc(x.code)}</a>`).join("")}</div>`).join("")}
     <div class="card lp-intro"><b>${esc(cur.code)} — ${esc(cur.title)}</b><p>${esc(cur.intro)}</p>
       <div class="muted">💡 អានម្តងមួយផ្នែក៖ រឿងសាមញ្ញ → រូបភាព → រូបមន្ត → ឧទាហរណ៍ → ចាំមួយឃ្លា → សាកល្បងខ្លួនឯង។ យល់ហើយ ទៅ <a href="#/formulas">🧮 រូបមន្ត</a> ដើម្បីរំលឹក។</div>
-      <div class="lp-toc no-print">${cur.chapters.map((c, i) => `<a href="#/learn/${esc(cur.code)}" data-j="lp-${i}">${esc(c.e)} ${esc(c.t)}</a>`).join("")}</div></div>` +
+      <div class="lp-toc no-print">${cur.chapters.map((c, i) => `<a href="#/learn/${esc(cur.code)}" data-j="lp-${i}">${esc(c.e)} ${esc(c.t)}</a>`).join("")}<a href="#/learn/${esc(cur.code)}" data-j="lp-ex" class="lp-toc-ex">🏋️ លំហាត់អនុវត្ត</a></div></div>` +
     cur.chapters.map(ch).join("") +
+    `<section class="card lp-ch" id="lp-ex"><h3><span class="lp-big">🏋️</span> លំហាត់អនុវត្ត — ${esc(cur.code)}</h3>
+      <div class="lp-rem">💪 យល់រូបមន្តហើយ ឥឡូវសាកធ្វើលំហាត់ពិត៖ អានសំណួរ → សាកគិតលើក្រដាសសិន → ចុចមើលដំណោះស្រាយម្តងមួយជំហាន → ចុច ✅ ឬ ❌ ដើម្បីកត់ត្រា។ លំហាត់ដែលខុស ធ្វើម្តងទៀត!</div>
+      <div id="lpExBox"><div class="muted">កំពុងផ្ទុកលំហាត់...</div></div></section>` +
     (next ? `<div class="toolbar no-print"><span></span><a class="btn" href="#/learn/${esc(next.code)}">មេរៀនបន្ទាប់ ➜ ${esc(next.code)}</a></div>` : "");
+  loadLesson(cur.code).then(LD => { const box = document.getElementById("lpExBox"); if (box && LD.exercises && LD.exercises.length) renderExercises(box, LD); else if (box) box.innerHTML = ""; }).catch(() => { const box = document.getElementById("lpExBox"); if (box) box.innerHTML = `<div class="muted">មិនអាចផ្ទុកលំហាត់ — សូមបើកផ្ទាំង ✍️ លំហាត់ ក្នុងមេរៀន</div>`; });
   app.querySelector(".lp-toc").onclick = e => { const a = e.target.closest("a[data-j]"); if (a) { e.preventDefault(); document.getElementById(a.dataset.j).scrollIntoView({behavior: "smooth"}); } };
 }
 
